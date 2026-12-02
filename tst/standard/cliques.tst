@@ -655,7 +655,6 @@ gap> ForAll(RecNames(DIGRAPHS_BronKerboschPivots), pivot ->
 > Set(DIGRAPHS_BronKerbosch(D, fail, [], infinity, [], [], true, fail, false,
 >                           [], [] : pivot := pivot)) = cliques);
 true
-
 gap> D := PetersenGraph();;
 gap> cliques := Set(DigraphMaximalCliques(D));;
 gap> ForAll(RecNames(DIGRAPHS_BronKerboschPivots), pivot ->
