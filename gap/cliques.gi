@@ -823,6 +823,21 @@ function(try, ban, G, adj, deg, vtx)
   return piv;
 end);
 
+#The vertex of <try> union <ban> with the largest degree in the whole digraph.
+BindGlobal("DIGRAPHS_BronKerboschPivotMaxDegree",
+function(try, ban, G, adj, deg, vtx)
+  local top, piv, v;
+  top := -1;
+  piv := 0;
+  for v in ListBlist(vtx, UnionBlist(try, ban)) do
+    if deg[v] > top then
+      piv := v;
+      top := deg[v];
+    fi;
+  od;
+  return piv;
+end);
+
 InstallGlobalFunction(DIGRAPHS_BronKerbosch,
 function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
   local vtx, invariant_inc, invariant_exc, invariant, adj, exc_inv, start,
