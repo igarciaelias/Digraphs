@@ -858,7 +858,7 @@ end);
 
 InstallGlobalFunction(DIGRAPHS_BronKerbosch,
 function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
-  local vtx, invariant_inc, invariant_exc, invariant, adj, exc_inv, start,
+  local vtx, invariant_inc, invariant_exc, invariant, adj, deg, pivot, exc_inv, start,
   possible, isolated, grp, found_orbits, add, bk, num, x, gen;
 
   # Arguments must be:
@@ -871,6 +871,10 @@ function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
   # size - a positive integer
   # max  - do we care whether the results are maximal?
   # reps - do we want to return all valid results or orbit representatives?
+  #
+  # The pivot strategy is chosen with the option <pivot>.
+  # It is read here so that an invalid option is reported even when one of the easy cases below applies.
+  pivot := DIGRAPHS_BronKerboschPivotFunction(); 
 
   # Test for easy cases
   if size <> fail and Length(inc) > size then
@@ -900,11 +904,14 @@ function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
   invariant := invariant_inc and invariant_exc;
 
   adj := BooleanAdjacencyMatrix(D);
+  deg := OutDegrees(D);   #Degrees in the symmetric digraph, not the original.
 
   # Variables
   # D    - a symmetric digraph without loops and multiple edges whose cliques
   #         coincide with those of the original digraph
   # adj   - boolean adjacency matrix of <D>
+  # deg   - OutDegrees(D)
+  # pivot - the pivot strategy, see DIGRAPHS_BronKerboschPivotFunction
   # vtx   - DigraphVertices(D)
   # num   - number of results found so far
   # grp   - a perm group, a subgroup of the automorphism group of <D>
@@ -1010,8 +1017,7 @@ function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
 
   # Main recursive function
   bk := function(c, try, ban, G, d)
-  #testing123
-    local orb, top, piv, m, to_try, C, g, v;
+    local orb, piv, to_try, C, g, v;
 
     # <c> is a new clique rep
     if d > 0 and not max and (size = fail or size = d) then
@@ -1049,32 +1055,10 @@ function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
 
     # If we are searching for *maximal* cliques then choose a pivot
     if max then
-      # Choose a pivot: choose a vertex with maximum out-degree in try or ban
-      # TODO optimise choice of pivot
-
-      # Strategy 1: choose vertex in orb (try union ban, mod G) of max degree
-      # top := -1;
-      # piv := 0;
-      # for v in orb do
-      #   if deg[v] > top then # where #deg = OutDegrees(D)
-      #     piv := v;
-      #     top := deg[v];
-      #   fi;
-      # od;
-
-      # Is this a better way of choosing a pivot?
-      # Strategy 2: choose vertex in orb (try union ban, mod G) with max number
-      #             of neighbours in try (try mod G)
-      top := -1;
-      piv := 0;
-      for v in ListBlist(vtx, UnionBlist(try, ban)) do
-        m := SizeBlist(IntersectionBlist(try, adj[v]));
-        if m > top then
-          piv := v;
-          top := m;
-        fi;
-      od;
-
+      # Choose a pivot in try union ban, and only branch on the vertices of
+      # try which are not adjacent to it. At this point try union ban is not empty,
+      # because the case where both are empty has returned above.
+      piv := pivot(try, ban, G, adj, deg, vtx);
       to_try := ShallowCopy(ListBlist(vtx, DifferenceBlist(try, adj[piv])));
     else
       # If we are searching for cliques (not necessarily maximal) of a given
