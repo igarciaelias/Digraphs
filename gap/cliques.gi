@@ -838,10 +838,12 @@ function(try, ban, G, adj, deg, vtx)
   return piv;
 end);
 
+#The available strategies, by the name used in the option <pivot>.
 BindGlobal("DIGRAPHS_BronKerboschPivots",
 rec(tomita    := DIGRAPHS_BronKerboschPivotTomita,
     maxdegree := DIGRAPHS_BronKerboschPivotMaxDegree));
 
+#Returns the strategy chosen with the with the option <pivot>, or the default strategy "tomita" if the option is not given.
 BindGlobal("DIGRAPHS_BronKerboschPivotFunction",
 function()
   local name;
