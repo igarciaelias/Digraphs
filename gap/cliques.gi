@@ -806,6 +806,23 @@ function(digraph, hook, user_param, limit, include, exclude, max, size, reps)
   fi;
 end);
 
+#The vertex of <try> union <ban> with the most neighoburs in <try>.
+#This is the pivot rule of Tomita, Tanaka, and Takahashi (2006).
+BindGlobal("DIGRAPHS_BronKerboschPivotTomita",
+function(try, ban, G, adj, deg, vtx)
+  local top, piv, m, v;
+  top := -1;
+  piv := 0;
+  for v in ListBlist(vtx, UnionBlist(try, ban)) do
+    m := SizeBlist(IntersectionBlist(try, adj[v]));
+    if m > top then
+      piv := v;
+      top := m;
+    fi;
+  od;
+  return piv;
+end);
+
 InstallGlobalFunction(DIGRAPHS_BronKerbosch,
 function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
   local vtx, invariant_inc, invariant_exc, invariant, adj, exc_inv, start,
