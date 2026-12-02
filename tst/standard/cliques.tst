@@ -647,6 +647,7 @@ gap> CliquesFinder(CompleteDigraph(3), f, [], 4, [], [], false, 2, true);
 [ 2 ]
 
 # DIGRAPHS_BronKerbosch: every pivot strategy finds the same maximal cliques
+
 # a directed graph whose symmetric part is not the whole digraph
 gap> D := Digraph([[2, 3, 4, 5], [1, 3], [1, 2], [1], [6], [5]]);;
 gap> cliques := Set(DigraphMaximalCliques(D));;
@@ -654,6 +655,7 @@ gap> ForAll(RecNames(DIGRAPHS_BronKerboschPivots), pivot ->
 > Set(DIGRAPHS_BronKerbosch(D, fail, [], infinity, [], [], true, fail, false,
 >                           [], [] : pivot := pivot)) = cliques);
 true
+
 gap> D := PetersenGraph();;
 gap> cliques := Set(DigraphMaximalCliques(D));;
 gap> ForAll(RecNames(DIGRAPHS_BronKerboschPivots), pivot ->
