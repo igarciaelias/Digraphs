@@ -838,6 +838,22 @@ function(try, ban, G, adj, deg, vtx)
   return piv;
 end);
 
+BindGlobal("DIGRAPHS_BronKerboschPivots",
+rec(tomita    := DIGRAPHS_BronKerboschPivotTomita,
+    maxdegree := DIGRAPHS_BronKerboschPivotMaxDegree));
+
+BindGlobal("DIGRAPHS_BronKerboschPivotFunction",
+function()
+  local name;
+  name := ValueOption("pivot");
+  if name = fail then
+    return DIGRAPHS_BronKerboschPivots.tomita;
+  elif not IsString(name) or not name in RecNames(DIGRAPHS_BronKerboschPivots) then
+    ErrorNoReturn("the option <pivot> must be one of ", SortedList(RecNames(DIGRAPHS_BronKerboschPivots)), ",");
+  fi;
+  return DIGRAPHS_BronKerboschPivots.(name);
+end);
+
 InstallGlobalFunction(DIGRAPHS_BronKerbosch,
 function(D, hook, param, lim, inc, exc, max, size, reps, inc_var, exc_var)
   local vtx, invariant_inc, invariant_exc, invariant, adj, exc_inv, start,
